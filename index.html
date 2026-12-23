@@ -173,7 +173,8 @@
     ["shell-upgrade.sh","linux"], ["socat","linux"],
     ["chisel_linux_amd64","linux"], ["agent_linux_amd64","linux"]
   ];
-  let tools = DEFAULT_TOOLS.map(([n,os]) => ({ n, os, inc: true }));
+  const DEF_INC = new Set(["nc","nc.exe"]);
+  let tools = DEFAULT_TOOLS.map(([n,os]) => ({ n, os, inc: DEF_INC.has(n) }));
 
   function renderTools() {
     $("toolBody").innerHTML = tools.map((t, i) => `
@@ -214,7 +215,7 @@
     $("newTool").value = "";
     renderTools();
   });
-  $("resetTools").addEventListener("click", () => { tools = DEFAULT_TOOLS.map(([n,os]) => ({ n, os, inc: true })); renderTools(); });
+  $("resetTools").addEventListener("click", () => { tools = DEFAULT_TOOLS.map(([n,os]) => ({ n, os, inc: DEF_INC.has(n) })); renderTools(); });
   renderTools();
 
   const setStatus = (m, k) => { const s = $("status"); s.className = m ? "status " + k : "status"; s.textContent = m || ""; };
