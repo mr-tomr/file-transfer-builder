@@ -45,6 +45,7 @@
   .hint{color:var(--text-dim); font-size:0.78rem; margin-top:3px;}
   .field{margin-bottom:12px;}
   .toolbar{display:flex; gap:10px; align-items:center; margin:6px 0 14px; flex-wrap:wrap;}
+  .sep{width:1px; height:20px; background:var(--border);}
   table.ft{width:100%; border-collapse:collapse; font-size:0.85rem;}
   table.ft th, table.ft td{border-bottom:1px solid var(--border); padding:6px 8px; text-align:left;}
   table.ft td input, table.ft td select{width:100%;}
@@ -122,17 +123,20 @@
     <h2 style="margin-top:0;font-size:1.05rem">Tools</h2>
     <p class="hint">Add tool names live — each row is a filename served on your HTTP root / SMB share. Tick the <strong>Incl.</strong> box per tool for the ones you need this run (All/None to bulk toggle); OS tags pick the right syntax and a tool only appears for the matching target OS.</p>
     <table class="ft" id="toolTable">
-      <thead><tr><th class="act">Incl.</th><th>Tool / filename</th><th>OS</th><th class="act"></th></tr></thead>
+      <thead><tr><th class="act"><input type="checkbox" id="selAllHead" title="toggle all" checked /></th><th>Tool / filename</th><th>OS</th><th class="act"></th></tr></thead>
       <tbody id="toolBody"></tbody>
     </table>
     <div class="toolbar" style="margin-top:10px">
       <input id="newTool" type="text" placeholder="new tool filename (e.g. SharpHound.exe)" style="max-width:320px" />
       <select id="newToolOs" style="max-width:130px"><option value="windows">Windows</option><option value="linux">Linux</option></select>
       <button class="small" id="addTool" type="button">+ Add tool</button>
-      <button class="small" id="selAll" type="button">All</button>
-      <button class="small" id="selNone" type="button">None</button>
+      <span class="sep"></span>
+      <button class="small primary" id="selAll" type="button">Select all</button>
+      <button class="small" id="selNone" type="button">Deselect all</button>
+      <span class="hint" id="selCount"></span>
+    </div>
+    <div class="toolbar" style="margin-top:4px">
       <button class="small" id="resetTools" type="button">Reset defaults</button>
-      <span class="hint" id="selCount" style="margin-left:6px"></span>
     </div>
   </section>
 
@@ -178,9 +182,12 @@
   function updateSelCount() {
     const on = tools.filter((t) => t.inc).length;
     const cnt = $("selCount"); if (cnt) cnt.textContent = `${on} of ${tools.length} selected`;
+    const head = $("selAllHead");
+    if (head) { head.checked = tools.length > 0 && on === tools.length; head.indeterminate = on > 0 && on < tools.length; }
   }
 
   $("selAll").addEventListener("click", () => { tools.forEach((t) => t.inc = true); renderTools(); });
+  $("selAllHead").addEventListener("change", (e) => { tools.forEach((t) => t.inc = e.target.checked); renderTools(); });
   $("selNone").addEventListener("click", () => { tools.forEach((t) => t.inc = false); renderTools(); });
 
   $("addTool").addEventListener("click", () => {
