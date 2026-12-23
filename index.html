@@ -158,13 +158,20 @@
   const esc = (v) => String(v || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
   const DEFAULT_TOOLS = [
+    // windows: recon / netcat first
+    ["nc.exe","windows"], ["winPEASx64.exe","windows"], ["SharpHound.exe","windows"],
+    ["accesschk64.exe","windows"], ["PowerView.ps1","windows"],
+    // windows: attack / creds
     ["GodPotato-NET4.exe","windows"], ["SweetPotato.exe","windows"], ["Invoke-SweetPotato.ps1","windows"],
-    ["mimikatz.exe","windows"], ["winPEASx64.exe","windows"], ["nc.exe","windows"],
-    ["chisel_windows_amd64.exe","windows"], ["agent_windows_amd64.exe","windows"], ["SharpHound.exe","windows"],
-    ["Rubeus.exe","windows"], ["Certify.exe","windows"], ["PrintSpoofer.exe","windows"],
-    ["PsExec64.exe","windows"], ["plink.exe","windows"], ["accesschk64.exe","windows"], ["PowerView.ps1","windows"],
-    ["nc","linux"], ["chisel_linux_amd64","linux"], ["agent_linux_amd64","linux"], ["linpeas.sh","linux"],
-    ["socat","linux"], ["pspy64","linux"], ["shell-upgrade.sh","linux"]
+    ["PrintSpoofer.exe","windows"], ["mimikatz.exe","windows"], ["Rubeus.exe","windows"], ["Certify.exe","windows"],
+    // windows: exec / tunneling
+    ["PsExec64.exe","windows"], ["plink.exe","windows"],
+    ["chisel_windows_amd64.exe","windows"], ["agent_windows_amd64.exe","windows"],
+    // linux: recon / netcat first
+    ["nc","linux"], ["linpeas.sh","linux"], ["pspy64","linux"],
+    // linux: shell / tunneling / exfil
+    ["shell-upgrade.sh","linux"], ["socat","linux"],
+    ["chisel_linux_amd64","linux"], ["agent_linux_amd64","linux"]
   ];
   let tools = DEFAULT_TOOLS.map(([n,os]) => ({ n, os, inc: true }));
 
