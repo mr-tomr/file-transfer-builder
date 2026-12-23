@@ -304,17 +304,18 @@ scp ./local_file kali@${tgt}:${win ? "C:\\\\Windows\\\\Temp\\\\" : "/tmp/"}`;
       catch { b.textContent = "Copy failed"; }
     }));
 
-    $("output").innerHTML += alternatesHtml(win, atk, tgt, port, dir, smbPort);
+    $("output").innerHTML += alternatesHtml(win, atk, tgt, port, dir, smbPort, active);
     document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1000); }
       catch { b.textContent = "Copy failed"; }
     }));
   }
 
-  function alternatesHtml(win, atk, tgt, port, dir, smbPort) {
+  function alternatesHtml(win, atk, tgt, port, dir, smbPort, active) {
     const url = (n) => `http://${atk}:${port}/${n}`;
-    const pth = (n) => win ? winPath(dir, n) : nixPath(dir, n);
-    const TOOL = win ? "TOOL.exe" : "TOOL";
+    const pth = (n) => win ? winPath(dir, n.replace(/\//g, "\\")) : nixPath(dir, n.replace(/\\/g, "/"));
+    const first = (active && active[0] && active[0].n) || (win ? "TOOL.exe" : "TOOL");
+    const TOOL = first;
     const LOOT = win ? "LOOT.zip" : "loot.zip";
 
     // [label, note, command]  — download (fetch to target)
@@ -391,7 +392,8 @@ scp ./local_file kali@${tgt}:${win ? "C:\\\\Windows\\\\Temp\\\\" : "/tmp/"}`;
       <h2>5. Alternate transfer methods — LOLBAS / GTFOBins (${esc(win ? "Windows" : "Linux")})</h2>
       <p class="hint">Use when the primary (${win ? "Invoke-WebRequest/IEX" : "curl"}) is blocked or missing. Pick one; not exhaustive — see
         <a href="${win ? "https://lolbas-project.github.io/" : "https://gtfobins.github.io/"}">${win ? "LOLBAS" : "GTFOBins"}</a>.
-        Download = target pulls; Upload = target sends (needs a receiver on ${esc(atk)}).</p>
+        Download = target pulls; Upload = target sends (needs a receiver on ${esc(atk)}).
+        Templates below use the first included tool (<code>${esc(TOOL)}</code>) — swap the name/path for the others.</p>
       <h3 style="margin:12px 0 4px">Download (fetch to target)</h3>
       ${dl.map(row).join("")}
       <h3 style="margin:16px 0 4px">Upload (send back to ${esc(atk)})</h3>
