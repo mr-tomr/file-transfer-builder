@@ -13,6 +13,8 @@ SSH push/pull. The tool list is editable live and OS-tagged. Single static HTML 
 3. **Upload** — HTTP PUT one-shot, `smbclient put` to an impacket share, or `scp`
 4. **SSH** — scp pull/push when port 22 is reachable
 
+5. **Alternate transfer methods** — a LOLBAS/GTFOBins panel (download + upload) to fall back on when the primary is blocked, each its own copy block, with source links (not exhaustive).
+
 Every block has a Copy button.
 
 ## Tools list
