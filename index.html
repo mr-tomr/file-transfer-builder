@@ -100,7 +100,7 @@
       </div>
       <div class="field">
         <label for="httpPort">HTTP server port</label>
-        <input id="httpPort" type="number" min="1" max="65535" value="8000" />
+        <input id="httpPort" type="number" min="1" max="65535" value="80" />
         <div class="hint">For <code>python3 -m http.server</code> (usually 80/443/8000).</div>
       </div>
       <div class="field">
@@ -408,7 +408,7 @@ scp ./local_file kali@${tgt}:${win ? "C:\\\\Windows\\\\Temp\\\\" : "/tmp/"}`;
   });
   $("clearBtn").addEventListener("click", () => {
     ["atkIp","tgtIp","remoteDir"].forEach((id) => $(id).value = "");
-    $("httpPort").value = "8000"; $("smbPort").value = "445"; $("tgtOs").value = "windows";
+    $("httpPort").value = "80"; $("smbPort").value = "445"; $("tgtOs").value = "windows";
     setStatus(""); $("output").innerHTML = '<p class="empty">Fill the addresses and press Generate.</p>';
   });
 </script>
