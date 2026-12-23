@@ -58,6 +58,8 @@
   .status{display:none; margin:8px 0; padding:8px 12px; border-radius:8px; font-size:0.85rem;}
   .status.error{display:block; border:1px solid var(--danger); color:var(--danger);}
   .status.ok{display:block; border:1px solid var(--ok); color:var(--ok);}
+  .banner{position:sticky; top:0; z-index:5; display:flex; gap:10px; align-items:center; background:var(--bg-panel); border:1px solid var(--accent); border-radius:8px; padding:8px 12px; margin-bottom:12px; box-shadow:var(--shadow);}
+  .banner strong{color:var(--accent);}
   .alt{margin:6px 0; border-left:2px solid var(--border); padding-left:10px;}
   .alt-head{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap;}
   .alt-head button{margin-left:auto;}
@@ -89,6 +91,11 @@
         <label for="tgtIp">Foothold / target IP *</label>
         <input id="tgtIp" placeholder="192.168.45.200" />
         <div class="hint">The machine you have a shell on.</div>
+      </div>
+      <div class="field">
+        <label for="label">Foothold label</label>
+        <input id="label" placeholder="auto from IP — e.g. web01.foothold" />
+        <div class="hint">Names this session in the tab title and a banner, for multi-host runs. Blank = use the IP.</div>
       </div>
       <div class="field">
         <label for="tgtOs">Target OS</label>
@@ -234,6 +241,11 @@
     if (!port || +port < 1 || +port > 65535) return setStatus("HTTP port must be 1-65535.", "error");
     setStatus("Generated below. Start your server first, then run the target commands.", "ok");
 
+    const label = ($("label").value.trim() || tgt);
+    document.title = `${label} — Foothold Transfer`;
+    const banner = `<div class="banner">Target: <strong>${esc(label)}</strong> <span class="hint">(${esc(tgt)}, ${esc(os)})</span>
+      <button class="small" type="button" data-copy-all>Copy all</button></div>`;
+
     const isWin = os === "windows";
     const win = isWin;
     const url = (name) => `http://${atk}:${port}/${name}`;
@@ -298,7 +310,7 @@ scp ./local_file kali@${tgt}:${win ? "C:\\\\Windows\\\\Temp\\\\" : "/tmp/"}`;
     html += `<section class="step"><h2>4. SSH to foothold (if port 22 open, with creds)</h2>${copyBtn(sshPull + "\n" + sshPush)}<pre class="cmd">${esc(sshPull + "\n" + sshPush)}</pre>
       <p class="hint">Use when you have SSH creds into ${esc(tgt)}; avoids needing the target to fetch.</p></section>`;
 
-    $("output").innerHTML = html;
+    $("output").innerHTML = banner + html;
     document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1000); }
       catch { b.textContent = "Copy failed"; }
@@ -309,6 +321,12 @@ scp ./local_file kali@${tgt}:${win ? "C:\\\\Windows\\\\Temp\\\\" : "/tmp/"}`;
       try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1000); }
       catch { b.textContent = "Copy failed"; }
     }));
+    const copyAll = document.querySelector("[data-copy-all]");
+    if (copyAll) copyAll.addEventListener("click", async () => {
+      const all = [`# ${label} (${tgt})`].concat([...document.querySelectorAll("pre.cmd")].map((p) => p.innerText).filter(Boolean)).join("\n\n");
+      try { await navigator.clipboard.writeText(all); const o = copyAll.textContent; copyAll.textContent = "Copied all"; setTimeout(() => copyAll.textContent = o, 1200); }
+      catch { copyAll.textContent = "Copy failed"; }
+    });
   }
 
   function alternatesHtml(win, atk, tgt, port, dir, smbPort, active) {
@@ -409,8 +427,9 @@ scp ./local_file kali@${tgt}:${win ? "C:\\\\Windows\\\\Temp\\\\" : "/tmp/"}`;
     renderTools(); generate();
   });
   $("clearBtn").addEventListener("click", () => {
-    ["atkIp","tgtIp","remoteDir"].forEach((id) => $(id).value = "");
+    ["atkIp","tgtIp","remoteDir","label"].forEach((id) => $(id).value = "");
     $("httpPort").value = "80"; $("smbPort").value = "445"; $("tgtOs").value = "windows";
+    document.title = "Foothold File Transfer Builder";
     setStatus(""); $("output").innerHTML = '<p class="empty">Fill the addresses and press Generate.</p>';
   });
 </script>

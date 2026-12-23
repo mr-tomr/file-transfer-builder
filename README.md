@@ -24,6 +24,10 @@ mimikatz, winPEAS, nc, chisel, ligolo agent, SharpHound, Rubeus, Certify, PrintS
 PowerView) and Linux set (nc, chisel, ligolo agent, linpeas, socat, pspy, shell-upgrade). A tool only appears for the
 matching target OS.
 
+## Multi-host labelling
+
+A **Foothold label** (auto from the IP if blank) names the session in the browser **tab title** and a **banner** on the output, shown per host so multiple footholds stay unambiguous. **Copy all** grabs the whole generated set for that host in one go.
+
 ## Notes
 
 - The receiver for HTTP uploads must accept `PUT` — `python -m http.server` doesn't on its own; use SMB or a tiny PUT
